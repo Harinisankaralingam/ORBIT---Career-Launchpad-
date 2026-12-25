@@ -1,0 +1,16 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import cookies from 'cookie-parser';
+import connect from './config/db.js';
+import auth from './routes/auth.js';
+import applications from './routes/applications.js';
+import errors from './middleware/error.js';
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) throw new Error('Set JWT_SECRET (32+ characters) in server/.env');
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }), express.json({ limit: '20kb' }), cookies());
+app.use('/api/auth', auth);
+app.use('/api/applications', applications);
+app.use(errors);
+await connect();
+app.listen(process.env.PORT || 5000, () => console.log('ORBIT API running'));
